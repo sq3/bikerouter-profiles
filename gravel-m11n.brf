@@ -8,6 +8,11 @@
 #                - smoothnesspenalty
 #                 - costfactor for highway types
 #
+#  smooth_gravel_mode (on by default): retunes surface/tracktype/smoothness/mtb-scale penalties
+#  for allroad bikes on 35-40mm tires -- promotes tarmac and fine_gravel|compacted forest tracks,
+#  discourages plain gravel/pebblestone/unpaved, and excludes natural surfaces and easy technical
+#  trails more strongly. Toggle off to recover the original long-distance-gravel behavior.
+#
 #  This profile, developed by Ess Bee, is based on the "fastbike-lowtraffic" profile
 #   it is intended for road cyclists who ride alone and / or in the middle of the week: thus trucks and high traffic are avoided
 #  (cyclists in group at the weekend will rather use "fastbike.brf" or "fastbike-lowprofile.brf" as groups are better respected by cars and trucks)
@@ -50,6 +55,7 @@ assign bikerPower = 150    # %bikerPower% | Average power (in W) provided by the
 
 assign consider_elevation false # %considerElevation% | Activate to apply a penalty for uphills | boolean
 assign avoid_path 0 # Activate to avoid paths, e.g. to avoid conflicts with pedestrians
+assign smooth_gravel_mode 1 # %smoothGravelMode% | Prefer tarmac and fine-gravel/compacted forest tracks over rough gravel and natural surfaces, for allroad bikes with 35-40mm tires | boolean
 
 # the elevation parameters
 
@@ -175,7 +181,7 @@ assign onewaypenalty =
        else 0.0
 
 assign surfacepenalty
-        switch surface=asphalt                                  1.5
+        switch surface=asphalt                                  switch smooth_gravel_mode 0.3 1.5
         switch surface=paved
             switch smoothness=good|excellent                    0.3  0.4    # befestigte (harte) Oberfläche
         switch concrete=plates|lanes                            1.5         # Betonplattenwege, Betonspurplatten
@@ -185,9 +191,9 @@ assign surfacepenalty
 #       switch surface=unhewn_cobblestone                       3           # ungeschnitzter Pflasterstein
         switch surface=fine_gravel|compacted                    0           # Splitt,verdichtete Oberflaesche
         switch surface=grass_paver                              1.5         # Rasengittersteine
-        switch surface=pebblestone|unpaved                      0.1         # Schotter, Sand, Kies, unbefestigt
-        switch surface=gravel                                   0.5         # Gravel eben
-        switch surface=ground|grass|dirt|earth|mud|clay|sand    2.0         # naturbelassene Oberfl sche, Gras, Schutz Schlamm...
+        switch surface=pebblestone|unpaved                      switch smooth_gravel_mode 2.0 0.1  # Schotter, Sand, Kies, unbefestigt
+        switch surface=gravel                                   switch smooth_gravel_mode 1.2 0.5  # Gravel eben
+        switch surface=ground|grass|dirt|earth|mud|clay|sand    switch smooth_gravel_mode 3.5 2.0  # naturbelassene Oberfl sche, Gras, Schutz Schlamm...
         # if "surface" is not defined...
         switch surface=
                 #      then, for Primary, secondary and tertiary asphalt is very probable
@@ -216,11 +222,11 @@ assign excludepenalty
 assign tracktypepenalty
     switch tracktype=grade1     0.2
     switch tracktype=grade2     0
-    switch tracktype=grade3     1
-    switch tracktype=grade4     3
-    switch tracktype=grade5     6
+    switch tracktype=grade3     switch smooth_gravel_mode 2.5 1
+    switch tracktype=grade4     switch smooth_gravel_mode 5 3
+    switch tracktype=grade5     switch smooth_gravel_mode 9 6
     # assume unknown tracks are comparable to grade4
-                                3
+                                switch smooth_gravel_mode 4 3
 
 assign trafficpenalty =
 #    if any_cycleway then   0
@@ -254,8 +260,8 @@ if highway=primary|primary_link then
     else 0
 
 assign smoothnesspenalty =
-  switch smoothness=excellent               0.9
-  switch smoothness=good                    0.8
+  switch smoothness=excellent               switch smooth_gravel_mode 0 0.9
+  switch smoothness=good                    switch smooth_gravel_mode 0 0.8
   switch smoothness=intermediate            0.0
   switch smoothness=bad                     1
   switch smoothness=very_bad                1.5
@@ -271,16 +277,16 @@ assign smoothnesspenalty =
 
 assign mtb_sac_penalty = add
     if mtb:scale=        then 0.0  else   if mtb:scale=0-      then 0.0  else
-    if mtb:scale=0       then 0.0  else   if mtb:scale=0+      then 1    else
-    if mtb:scale=1-      then 5    else   if mtb:scale=1       then 20   else
-    if mtb:scale=1+      then 30   else   if mtb:scale=2-      then 1000 else
+    if mtb:scale=0       then 0.0  else   if mtb:scale=0+      then ( switch smooth_gravel_mode 3 1 )    else
+    if mtb:scale=1-      then ( switch smooth_gravel_mode 15 5 )    else   if mtb:scale=1       then ( switch smooth_gravel_mode 60 20 )   else
+    if mtb:scale=1+      then ( switch smooth_gravel_mode 90 30 )   else   if mtb:scale=2-      then 1000 else
     if mtb:scale=2       then 1000 else   if mtb:scale=2+      then 1000 else
     if mtb:scale=3       then 1000 else
     if mtb:scale=4|5|6   then 9000
                          else 0.0
 
     if sac_scale=                           then 2      else
-    if sac_scale=hiking                     then 7      else
+    if sac_scale=hiking                     then ( switch smooth_gravel_mode 20 7 )      else
     if sac_scale=mountain_hiking            then 50     else
     if sac_scale=demanding_mountain_hiking  then 1000   else
     if sac_scale=alpine_hiking              then 10000  else
