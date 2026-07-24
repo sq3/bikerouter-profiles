@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BRouter Profile Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>BRouter Profile Generator</h1>
+    <p>
+      Answer a few questions about how you ride, then download a ready-to-use
+      <code>.brf</code> profile for
+      <a href="https://bikerouter.de" target="_blank" rel="noopener">bikerouter.de</a>.
+    </p>
+
+    <form id="profile-form">
+      <fieldset>
+        <legend>Bike / tire capability</legend>
+        <label>
+          <input type="radio" name="tier" value="road" />
+          Road (narrow tires, ~25-32mm) &mdash; pavement only
+        </label>
+        <label>
+          <input type="radio" name="tier" value="allroad" checked />
+          Allroad-Gravel (35-45mm) &mdash; fine gravel and quiet forest tracks
+        </label>
+        <label>
+          <input type="radio" name="tier" value="mountain" />
+          Mountain bike (wide/knobby) &mdash; rougher tracks and easy trails too
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Paved vs. offroad mix</legend>
+        <label>
+          <input type="radio" name="mix" value="gravel" />
+          Prefer gravel/tracks &mdash; seek out offroad whenever it's viable
+        </label>
+        <label>
+          <input type="radio" name="mix" value="balanced" checked />
+          Balanced &mdash; no strong preference either way
+        </label>
+        <label>
+          <input type="radio" name="mix" value="tarmac" />
+          Prefer tarmac &mdash; only go offroad for good, well-packed tracks
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Hilliness avoidance</legend>
+        <label>
+          <input type="radio" name="hilliness" value="none" />
+          None &mdash; don't factor in elevation
+        </label>
+        <label>
+          <input type="radio" name="hilliness" value="mild" />
+          Mild
+        </label>
+        <label>
+          <input type="radio" name="hilliness" value="moderate" checked />
+          Moderate
+        </label>
+        <label>
+          <input type="radio" name="hilliness" value="strong" />
+          Strong &mdash; avoid climbs as much as possible
+        </label>
+      </fieldset>
+
+      <button type="submit">Generate &amp; download profile</button>
+    </form>
+
+    <p id="status" role="status"></p>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
