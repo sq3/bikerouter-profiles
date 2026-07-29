@@ -2,6 +2,7 @@ import { computeProfileValues, renderTemplate, buildFilename } from "./mapping.j
 
 const form = document.getElementById("profile-form");
 const status = document.getElementById("status");
+const copyButton = document.getElementById("copy-button");
 
 function readChoices(formData) {
   return {
@@ -9,6 +10,16 @@ function readChoices(formData) {
     mix: formData.get("mix"),
     hilliness: formData.get("hilliness"),
   };
+}
+
+async function generateProfileText(choices) {
+  const response = await fetch("template.brf");
+  if (!response.ok) {
+    throw new Error(`Could not load template.brf (HTTP ${response.status})`);
+  }
+  const template = await response.text();
+  const values = computeProfileValues(choices);
+  return renderTemplate(template, values);
 }
 
 function triggerDownload(filename, text) {
@@ -31,13 +42,7 @@ form.addEventListener("submit", async (event) => {
   const choices = readChoices(new FormData(form));
 
   try {
-    const response = await fetch("template.brf");
-    if (!response.ok) {
-      throw new Error(`Could not load template.brf (HTTP ${response.status})`);
-    }
-    const template = await response.text();
-    const values = computeProfileValues(choices);
-    const profileText = renderTemplate(template, values);
+    const profileText = await generateProfileText(choices);
     const filename = buildFilename(choices);
 
     triggerDownload(filename, profileText);
@@ -45,6 +50,23 @@ form.addEventListener("submit", async (event) => {
     status.dataset.state = "success";
   } catch (error) {
     status.textContent = `Could not generate profile: ${error.message}`;
+    status.dataset.state = "error";
+  }
+});
+
+copyButton.addEventListener("click", async () => {
+  status.textContent = "";
+  status.removeAttribute("data-state");
+
+  const choices = readChoices(new FormData(form));
+
+  try {
+    const profileText = await generateProfileText(choices);
+    await navigator.clipboard.writeText(profileText);
+    status.textContent = "Copied profile to clipboard";
+    status.dataset.state = "success";
+  } catch (error) {
+    status.textContent = `Could not copy profile: ${error.message}`;
     status.dataset.state = "error";
   }
 });
